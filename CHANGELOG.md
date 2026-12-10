@@ -1,5 +1,5 @@
 ## 4.3.5
-  - Fix: HTTPD24_ERRORLOG now matches the `trace1` to `trace8` log levels via a new HTTPD_LOGLEVEL pattern [#325](https://github.com/logstash-plugins/logstash-patterns-core/issues/325)
+  - Fix: HTTPD24_ERRORLOG now matches the `trace1` to `trace8` log levels via a new HTTPD_LOGLEVEL pattern [#330](https://github.com/logstash-plugins/logstash-patterns-core/pull/330)
 
 ## 4.3.4
   - Fix: typo in CISCOFW302013_302014_302015_302016 grok pattern [#313](https://github.com/logstash-plugins/logstash-patterns-core/pull/313)
