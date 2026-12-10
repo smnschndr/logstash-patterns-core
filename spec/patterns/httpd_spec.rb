@@ -301,5 +301,44 @@ describe_pattern "HTTPD_ERRORLOG", ['legacy', 'ecs-v1'] do
       end
     end
   end
-  
+
+  context 'a httpd 2.4 trace1 message' do
+    let(:message) do
+      '[Thu Jan 25 12:07:44.355300 2024] [mpm_event:trace1] [pid 1633595:tid 140648225171200] event.c(1573): All workers are busy or dying, will close 0 keep-alive connections'
+    end
+
+    it 'matches' do
+      if ecs_compatibility?
+        expect(grok).to include(
+          "timestamp" => "Thu Jan 25 12:07:44.355300 2024",
+          "apache" => { "error" => { "module" => "mpm_event" } },
+          "log" => { "level" => "trace1" },
+          "process" => { "pid" => 1633595, "thread" => { "id" => 140648225171200 } },
+          "error" => { "code" => "event.c(1573)" },
+          "message" => [message, "All workers are busy or dying, will close 0 keep-alive connections"]
+        )
+      else
+        expect(grok).to include(
+          "timestamp" => "Thu Jan 25 12:07:44.355300 2024",
+          "module" => "mpm_event",
+          "loglevel" => "trace1",
+          "pid" => "1633595",
+          "tid" => "140648225171200",
+          "errorcode" => "event.c(1573)",
+          "message" => [message, "All workers are busy or dying, will close 0 keep-alive connections"]
+        )
+      end
+    end
+
+    (1..8).each do |n|
+      it "keeps the full trace#{n} level" do
+        line = message.sub('trace1', "trace#{n}")
+        event = grok_match_event(pattern, line)
+        expect(event.get('tags')).to be_nil
+        level = event.get(ecs_compatibility? ? '[log][level]' : 'loglevel')
+        expect(level).to eq("trace#{n}")
+      end
+    end
+  end
+
 end
